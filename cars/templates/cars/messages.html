@@ -1,0 +1,307 @@
+{% extends 'base.html' %}
+
+{% block title %}Messages - Second Hand Cars{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    {% if messages %}
+    <div class="messages mb-4">
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card shadow-sm">
+                <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                    <ul class="nav nav-tabs card-header-tabs" role="tablist">
+                        <li class="nav-item">
+                            <a class="nav-link active" id="received-tab" data-bs-toggle="tab" href="#received" role="tab">
+                                <i class="fas fa-inbox me-2"></i>Received Messages
+                                {% if received_messages %}
+                                <span class="badge bg-primary ms-2">{{ received_messages|length }}</span>
+                                {% endif %}
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" id="sent-tab" data-bs-toggle="tab" href="#sent" role="tab">
+                                <i class="fas fa-paper-plane me-2"></i>Sent Messages
+                                {% if sent_messages %}
+                                <span class="badge bg-secondary ms-2">{{ sent_messages|length }}</span>
+                                {% endif %}
+                            </a>
+                        </li>
+                    </ul>
+                    {% comment %} <div class="new-message-btn">
+                        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#newMessageModal">
+                            <i class="fas fa-plus me-2"></i>New Message
+                        </button>
+                    </div> {% endcomment %}
+                </div>
+                <div class="card-body">
+                    <div class="tab-content">
+                        <!-- Received Messages -->
+                        <div class="tab-pane fade show active" id="received" role="tabpanel">
+                            {% if received_messages %}
+                            <div class="message-list">
+                                {% for message in received_messages %}
+                                <div class="message-card">
+                                    <div class="message-header">
+                                        <div class="message-sender">
+                                            {% if message.sender.profile_picture %}
+                                            <img src="{{ message.sender.profile_picture.url }}" alt="{{ message.sender.username }}">
+                                            {% else %}
+                                            <i class="fas fa-user-circle me-2"></i>
+                                            {% endif %}
+                                            <span>{{ message.sender.get_full_name|default:message.sender.username }}</span>
+                                        </div>
+                                        <div class="message-date">
+                                            <i class="fas fa-clock me-1"></i>
+                                            {{ message.created_at|date:"M d, Y H:i" }}
+                                        </div>
+                                    </div>
+                                    <div class="message-title">
+                                        <a href="{% url 'cars:car_detail' message.car.pk %}" class="text-decoration-none">
+                                            {{ message.subject }}
+                                        </a>
+                                    </div>
+                                    <div class="message-content">
+                                        {{ message.message|linebreaks }}
+                                    </div>
+                                    <div class="message-meta">
+                                        <span>
+                                            <i class="fas fa-car me-1"></i>
+                                            {{ message.car.year }} {{ message.car.brand }} {{ message.car.model }}
+                                        </span>
+                                        <span>
+                                            <i class="fas fa-phone me-1"></i>
+                                            {{ message.sender.phone }}
+                                        </span>
+                                        <span>
+                                            <i class="fas fa-envelope me-1"></i>
+                                            {{ message.sender.email }}
+                                        </span>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                            {% else %}
+                            <div class="text-center py-4">
+                                <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+                                <p class="text-muted">No messages received yet.</p>
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Sent Messages -->
+                        <div class="tab-pane fade" id="sent" role="tabpanel">
+                            {% if sent_messages %}
+                            <div class="message-list">
+                                {% for message in sent_messages %}
+                                <div class="message-card">
+                                    <div class="message-header">
+                                        <div class="message-sender">
+                                            <span>To: {{ message.receiver.get_full_name|default:message.receiver.username }}</span>
+                                        </div>
+                                        <div class="message-date">
+                                            <i class="fas fa-clock me-1"></i>
+                                            {{ message.created_at|date:"M d, Y H:i" }}
+                                        </div>
+                                    </div>
+                                    <div class="message-title">
+                                        <a href="{% url 'cars:car_detail' message.car.pk %}" class="text-decoration-none">
+                                            {{ message.subject }}
+                                        </a>
+                                    </div>
+                                    <div class="message-content">
+                                        {{ message.message|linebreaks }}
+                                    </div>
+                                    <div class="message-meta">
+                                        <span>
+                                            <i class="fas fa-car me-1"></i>
+                                            {{ message.car.year }} {{ message.car.brand }} {{ message.car.model }}
+                                        </span>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                            {% else %}
+                            <div class="text-center py-4">
+                                <i class="fas fa-paper-plane fa-3x text-muted mb-3"></i>
+                                <p class="text-muted">No messages sent yet.</p>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- New Message Modal -->
+<div class="modal fade" id="newMessageModal" tabindex="-1" aria-labelledby="newMessageModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="newMessageModalLabel">Send New Message</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form method="post" action="{% url 'cars:send_message' username='USERNAME' %}" id="newMessageForm">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="recipient" class="form-label">Recipient Username</label>
+                        <input type="text" class="form-control" id="recipient" name="recipient" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="subject" class="form-label">Subject</label>
+                        <input type="text" class="form-control" id="subject" name="subject" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="message" class="form-label">Message</label>
+                        <textarea class="form-control" id="message" name="message" rows="5" required></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="submitMessage()">Send Message</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% block extra_js %}
+<script>
+function submitMessage() {
+    const recipient = document.getElementById('recipient').value;
+    const form = document.getElementById('newMessageForm');
+    form.action = form.action.replace('USERNAME', recipient);
+    form.submit();
+}
+</script>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .message-list {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .message-card {
+        background: white;
+        border: 1px solid #e5e7eb;
+        border-radius: 0.5rem;
+        padding: 1.5rem;
+        transition: all 0.3s ease;
+    }
+
+    .message-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+
+    .message-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1rem;
+    }
+
+    .message-sender {
+        display: flex;
+        align-items: center;
+        font-weight: 500;
+    }
+
+    .message-sender img {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        margin-right: 0.5rem;
+    }
+
+    .message-date {
+        color: var(--text-light);
+        font-size: 0.875rem;
+    }
+
+    .message-title {
+        font-size: 1.125rem;
+        font-weight: 500;
+        margin-bottom: 0.5rem;
+    }
+
+    .message-title a {
+        color: var(--text-dark);
+    }
+
+    .message-title a:hover {
+        color: var(--primary-color);
+    }
+
+    .message-content {
+        color: var(--text-dark);
+        margin-bottom: 1rem;
+    }
+
+    .message-meta {
+        display: flex;
+        gap: 1rem;
+        color: var(--text-light);
+        font-size: 0.875rem;
+    }
+
+    .nav-tabs .nav-link {
+        color: var(--text-light);
+        border: none;
+        padding: 1rem 1.5rem;
+        font-weight: 500;
+    }
+
+    .nav-tabs .nav-link:hover {
+        color: var(--primary-color);
+        border: none;
+    }
+
+    .nav-tabs .nav-link.active {
+        color: var(--primary-color);
+        border: none;
+        border-bottom: 2px solid var(--primary-color);
+    }
+
+    .badge {
+        font-size: 0.75rem;
+        padding: 0.25rem 0.5rem;
+        border-radius: 1rem;
+    }
+
+    .new-message-btn {
+        margin-left: auto;
+    }
+
+    .modal-content {
+        border-radius: 0.5rem;
+        border: none;
+    }
+
+    .modal-header {
+        border-bottom: 1px solid #e5e7eb;
+        background-color: #f8fafc;
+    }
+
+    .modal-footer {
+        border-top: 1px solid #e5e7eb;
+        background-color: #f8fafc;
+    }
+</style>
+{% endblock %}
+{% endblock %} 

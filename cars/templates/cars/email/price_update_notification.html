@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .header {
+            background-color: #ffc107;
+            color: #333;
+            padding: 20px;
+            text-align: center;
+            border-radius: 5px;
+        }
+        .car-details {
+            background-color: #f8f9fa;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+        .price-update {
+            background-color: #fff;
+            padding: 15px;
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+        .price-old {
+            color: #dc3545;
+            text-decoration: line-through;
+        }
+        .price-new {
+            color: #28a745;
+            font-weight: bold;
+        }
+        .button {
+            display: inline-block;
+            padding: 10px 20px;
+            background-color: #ffc107;
+            color: #333;
+            text-decoration: none;
+            border-radius: 5px;
+            margin-top: 15px;
+        }
+        .footer {
+            text-align: center;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #dee2e6;
+            font-size: 0.9em;
+            color: #6c757d;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Price Update Alert</h1>
+    </div>
+
+    <p>Hello,</p>
+
+    <p>The price has been updated for a car you showed interest in.</p>
+
+    <div class="car-details">
+        <h2>Car Details:</h2>
+        <p><strong>{{ car.year }} {{ car.brand }} {{ car.model }}</strong></p>
+        <p>Location: {{ car.location }}</p>
+    </div>
+
+    <div class="price-update">
+        <h3>Price Update:</h3>
+        <p>
+            Old Price: <span class="price-old">${{ old_price|floatformat:2 }}</span><br>
+            New Price: <span class="price-new">${{ new_price|floatformat:2 }}</span>
+        </p>
+        {% if new_price < old_price %}
+        <p><strong>🎉 Good news! The price has been reduced!</strong></p>
+        {% endif %}
+    </div>
+
+    <p>
+        <a href="{{ site_url }}{% url 'cars:car_detail' car.pk %}" class="button">View Car Details</a>
+    </p>
+
+    <div class="footer">
+        <p>This is an automated message from Second Hand Cars. Please do not reply to this email.</p>
+        <p>If you no longer wish to receive these notifications, you can update your settings in your account.</p>
+    </div>
+</body>
+</html> 

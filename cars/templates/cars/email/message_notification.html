@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .header {
+            background-color: #007bff;
+            color: white;
+            padding: 20px;
+            text-align: center;
+            border-radius: 5px;
+        }
+        .car-details {
+            background-color: #f8f9fa;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+        .message-content {
+            background-color: #fff;
+            padding: 15px;
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+        .button {
+            display: inline-block;
+            padding: 10px 20px;
+            background-color: #007bff;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            margin-top: 15px;
+        }
+        .footer {
+            text-align: center;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #dee2e6;
+            font-size: 0.9em;
+            color: #6c757d;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>New Message About Your Car</h1>
+    </div>
+
+    <p>Hello {{ car.seller.username }},</p>
+
+    <p>You have received a new message from <strong>{{ message.sender.username }}</strong> about your car listing.</p>
+
+    <div class="car-details">
+        <h2>Car Details:</h2>
+        <p><strong>{{ car.year }} {{ car.brand }} {{ car.model }}</strong></p>
+        <p>Price: ${{ car.price|floatformat:2 }}</p>
+        <p>Location: {{ car.location }}</p>
+    </div>
+
+    <div class="message-content">
+        <h3>Message:</h3>
+        <p><strong>Subject:</strong> {{ message.subject }}</p>
+        <p><strong>Message:</strong></p>
+        <p>{{ message.message }}</p>
+    </div>
+
+    <p>
+        <a href="{{ site_url }}{% url 'cars:my_messages' %}" class="button">View Message</a>
+    </p>
+
+    <div class="footer">
+        <p>This is an automated message from Second Hand Cars. Please do not reply to this email.</p>
+        <p>If you no longer wish to receive these notifications, you can update your settings in your account.</p>
+    </div>
+</body>
+</html> 

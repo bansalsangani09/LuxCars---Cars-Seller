@@ -1,0 +1,134 @@
+{% extends 'base.html' %}
+
+{% block title %}My Messages - Second Hand Cars{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row mb-4">
+        <div class="col">
+            <h1 class="display-5 fw-bold text-primary mb-0">
+                <i class="fas fa-envelope me-2"></i>My Messages
+            </h1>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header bg-white">
+            <ul class="nav nav-tabs card-header-tabs" id="messagesTab" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="received-tab" data-bs-toggle="tab" data-bs-target="#received" type="button" role="tab">
+                        <i class="fas fa-inbox me-2"></i>Received Messages
+                        {% if received_messages %}
+                            <span class="badge bg-primary ms-2">{{ received_messages|length }}</span>
+                        {% endif %}
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="sent-tab" data-bs-toggle="tab" data-bs-target="#sent" type="button" role="tab">
+                        <i class="fas fa-paper-plane me-2"></i>Sent Messages
+                        {% if sent_messages %}
+                            <span class="badge bg-secondary ms-2">{{ sent_messages|length }}</span>
+                        {% endif %}
+                    </button>
+                </li>
+            </ul>
+        </div>
+        <div class="card-body">
+            <div class="tab-content" id="messagesTabContent">
+                <div class="tab-pane fade show active" id="received" role="tabpanel">
+                    <div class="message-list">
+                        {% if received_messages %}
+                            {% for message in received_messages %}
+                            <div class="message-card {% if not message.is_read %}border-start border-4 border-primary{% endif %}">
+                                <div class="message-header">
+                                    <div class="message-sender">
+                                        <img src="{{ message.sender.profile_picture.url|default:'/static/images/default-avatar.png' }}" 
+                                             alt="{{ message.sender.username }}" 
+                                             class="profile-picture me-2">
+                                        {{ message.sender.username }}
+                                        {% if message.sender.verified %}
+                                            <i class="fas fa-check-circle verified-badge"></i>
+                                        {% endif %}
+                                    </div>
+                                    <div class="message-date">
+                                        <i class="fas fa-clock me-1"></i>
+                                        {{ message.created_at|date:"M d, Y H:i" }}
+                                    </div>
+                                </div>
+                                <h5 class="message-title">{{ message.subject }}</h5>
+                                <div class="message-content">{{ message.message }}</div>
+                                <div class="message-meta">
+                                    <a href="{% url 'cars:car_detail' message.car.pk %}" class="text-decoration-none">
+                                        <i class="fas fa-car me-1"></i>
+                                        {{ message.car }}
+                                    </a>
+                                    {% if not message.is_read %}
+                                        <span class="badge bg-primary ms-2">New</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            {% endfor %}
+                        {% else %}
+                            <div class="alert alert-info d-flex align-items-center">
+                                <i class="fas fa-info-circle me-3 fs-4"></i>
+                                <div>
+                                    <h4 class="alert-heading">No Messages!</h4>
+                                    <p class="mb-0">You have no received messages.</p>
+                                </div>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="tab-pane fade" id="sent" role="tabpanel">
+                    <div class="message-list">
+                        {% if sent_messages %}
+                            {% for message in sent_messages %}
+                            <div class="message-card">
+                                <div class="message-header">
+                                    <div class="message-sender">
+                                        <span class="text-muted">To:</span>
+                                        <img src="{{ message.receiver.profile_picture.url|default:'/static/images/default-avatar.png' }}" 
+                                             alt="{{ message.receiver.username }}" 
+                                             class="profile-picture me-2">
+                                        {{ message.receiver.username }}
+                                        {% if message.receiver.verified %}
+                                            <i class="fas fa-check-circle verified-badge"></i>
+                                        {% endif %}
+                                    </div>
+                                    <div class="message-date">
+                                        <i class="fas fa-clock me-1"></i>
+                                        {{ message.created_at|date:"M d, Y H:i" }}
+                                    </div>
+                                </div>
+                                <h5 class="message-title">{{ message.subject }}</h5>
+                                <div class="message-content">{{ message.message }}</div>
+                                <div class="message-meta">
+                                    <a href="{% url 'cars:car_detail' message.car.pk %}" class="text-decoration-none">
+                                        <i class="fas fa-car me-1"></i>
+                                        {{ message.car }}
+                                    </a>
+                                    {% if message.is_read %}
+                                        <span class="badge bg-success ms-2">Read</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary ms-2">Unread</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            {% endfor %}
+                        {% else %}
+                            <div class="alert alert-info d-flex align-items-center">
+                                <i class="fas fa-info-circle me-3 fs-4"></i>
+                                <div>
+                                    <h4 class="alert-heading">No Messages!</h4>
+                                    <p class="mb-0">You have no sent messages.</p>
+                                </div>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

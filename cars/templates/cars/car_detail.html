@@ -1,0 +1,448 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ car.year }} {{ car.brand }} {{ car.model }} - Second Hand Cars{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    {% if messages %}
+    <div class="messages mb-4">
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="card shadow-sm">
+        <div class="row g-0">
+            <!-- Car Photos Section -->
+            <div class="col-md-6">
+                <div id="carPhotos" class="carousel slide" data-bs-ride="carousel">
+                    <div class="carousel-inner">
+                        {% if car.main_photo %}
+                        <div class="carousel-item active">
+                            <img src="{{ car.main_photo.url }}" class="d-block w-100" alt="{{ car.brand }} {{ car.model }}" style="height: 400px; object-fit: cover;">
+                        </div>
+                        {% endif %}
+                        {% for photo in car.carphoto_set.all %}
+                        <div class="carousel-item">
+                            <img src="{{ photo.photo.url }}" class="d-block w-100" alt="{{ car.brand }} {{ car.model }}" style="height: 400px; object-fit: cover;">
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% if car.main_photo or car.carphoto_set.exists %}
+                    <button class="carousel-control-prev" type="button" data-bs-target="#carPhotos" data-bs-slide="prev">
+                        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                        <span class="visually-hidden">Previous</span>
+                    </button>
+                    <button class="carousel-control-next" type="button" data-bs-target="#carPhotos" data-bs-slide="next">
+                        <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                        <span class="visually-hidden">Next</span>
+                    </button>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Car Details Section -->
+            <div class="col-md-6">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start mb-4">
+                        <div>
+                            <h1 class="card-title h3">{{ car.year }} {{ car.brand }} {{ car.model }}</h1>
+                            <div class="rating-summary">
+                                <span class="h5">{{ car.rating_stars }}</span>
+                                <a href="{% url 'ratings:car_ratings' car.id %}" class="text-decoration-none">
+                                    ({{ car.total_ratings }} reviews)
+                                </a>
+                            </div>
+                        </div>
+                        <span class="car-price h3">${{ car.price|floatformat:2 }}</span>
+                    </div>
+                    
+                    <div class="car-meta mb-4">
+                        <div class="row g-3">
+                            <div class="col-6">
+                                <div class="d-flex align-items-center">
+                                    <i class="fas fa-map-marker-alt me-2 text-primary"></i>
+                                    <span>{{ car.location }}</span>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="d-flex align-items-center">
+                                    <i class="fas fa-tachometer-alt me-2 text-primary"></i>
+                                    <span>{{ car.mileage }} km</span>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="d-flex align-items-center">
+                                    <i class="fas fa-gas-pump me-2 text-primary"></i>
+                                    <span>{{ car.get_fuel_type_display }}</span>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="d-flex align-items-center">
+                                    <i class="fas fa-cog me-2 text-primary"></i>
+                                    <span>{{ car.get_transmission_display }}</span>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="d-flex align-items-center">
+                                    <i class="fas fa-calendar me-2 text-primary"></i>
+                                    <span>Listed {{ car.created_at|date:"M d, Y" }}</span>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="d-flex align-items-center">
+                                    <i class="fas fa-user me-2 text-primary"></i>
+                                    <span>{{ car.seller.get_full_name|default:car.seller.username }}</span>
+                                    {% if car.seller.verified %}
+                                    <span class="verified-badge ms-2" title="Verified Seller">
+                                        <i class="fas fa-check-circle"></i>
+                                    </span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="description-section mb-4">
+                        <h5 class="text-primary mb-3">
+                            <i class="fas fa-info-circle me-2"></i>Description
+                        </h5>
+                        <p class="card-text">{{ car.description }}</p>
+                    </div>
+
+                    <div class="actions-section mt-4">
+                        {% if user.is_authenticated %}
+                            {% if user == car.seller and not car.is_sold %}
+                                <form method="post" action="{% url 'cars:mark_as_sold' car.pk %}" class="mb-4">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-success w-100">
+                                        <i class="fas fa-check-circle me-2"></i>Mark as Sold
+                                    </button>
+                                </form>
+                            {% elif user != car.seller %}
+                                {% if not car.is_sold %}
+                                <div class="rating-actions mb-4">
+                                    <a href="{% url 'ratings:submit_rating' car.id %}" class="btn btn-outline-primary w-100">
+                                        <i class="fas fa-star me-2"></i>Rate This Car
+                                    </a>
+                                </div>
+                                <div class="contact-section">
+                                    <h5 class="text-primary mb-3">
+                                        <i class="fas fa-envelope me-2"></i>Contact Seller
+                                    </h5>
+                                    <form method="post" class="contact-form">
+                                        {% csrf_token %}
+                                        <div class="row g-3">
+                                            <div class="col-md-6">
+                                                <div class="form-group">
+                                                    <label for="{{ contact_form.name.id_for_label }}" class="form-label">Name</label>
+                                                    {{ contact_form.name }}
+                                                    {% if contact_form.name.errors %}
+                                                    <div class="invalid-feedback d-block">
+                                                        {{ contact_form.name.errors }}
+                                                    </div>
+                                                    {% endif %}
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <div class="form-group">
+                                                    <label for="{{ contact_form.phone.id_for_label }}" class="form-label">Phone</label>
+                                                    {{ contact_form.phone }}
+                                                    {% if contact_form.phone.errors %}
+                                                    <div class="invalid-feedback d-block">
+                                                        {{ contact_form.phone.errors }}
+                                                    </div>
+                                                    {% endif %}
+                                                </div>
+                                            </div>
+                                            <div class="col-12">
+                                                <div class="form-group">
+                                                    <label for="{{ contact_form.email.id_for_label }}" class="form-label">Email</label>
+                                                    {{ contact_form.email }}
+                                                    {% if contact_form.email.errors %}
+                                                    <div class="invalid-feedback d-block">
+                                                        {{ contact_form.email.errors }}
+                                                    </div>
+                                                    {% endif %}
+                                                </div>
+                                            </div>
+                                            <div class="col-12">
+                                                <div class="form-group">
+                                                    <label for="{{ contact_form.message.id_for_label }}" class="form-label">Message</label>
+                                                    {{ contact_form.message }}
+                                                    {% if contact_form.message.errors %}
+                                                    <div class="invalid-feedback d-block">
+                                                        {{ contact_form.message.errors }}
+                                                    </div>
+                                                    {% endif %}
+                                                </div>
+                                            </div>
+                                            <div class="col-12">
+                                                <button type="submit" class="btn btn-primary w-100">
+                                                    <i class="fas fa-paper-plane me-2"></i>Send Message
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </form>
+                                </div>
+                                {% else %}
+                                <div class="alert alert-warning">
+                                    <i class="fas fa-exclamation-circle me-2"></i>
+                                    This car has been sold.
+                                </div>
+                                {% endif %}
+                            {% endif %}
+                        {% else %}
+                            <div class="alert alert-info">
+                                <i class="fas fa-info-circle me-2"></i>
+                                Please <a href="{% url 'login' %}?next={{ request.path }}" class="alert-link">login</a> to rate or contact the seller.
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Ratings Section -->
+    {% if car.ratings.exists %}
+    <div class="card shadow-sm mt-4">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h3 class="h5 mb-0">Recent Reviews</h3>
+            <a href="{% url 'ratings:car_ratings' car.id %}" class="btn btn-link">View All</a>
+        </div>
+        <div class="card-body">
+            {% for rating in car.ratings.all|slice:":3" %}
+            <div class="review-item {% if not forloop.last %}border-bottom pb-3 mb-3{% endif %}">
+                <div class="d-flex justify-content-between">
+                    <h6 class="mb-1">{{ rating.user.get_full_name|default:rating.user.username }}</h6>
+                    <div class="rating-stars">{{ rating.rating }} ★</div>
+                </div>
+                {% if rating.review %}
+                <p class="mb-1">{{ rating.review }}</p>
+                {% endif %}
+                <small class="text-muted">{{ rating.created_at|date:"F j, Y" }}</small>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* General Styles */
+    body {
+        font-family: 'Roboto', sans-serif;
+        background-color: #f8f9fa;
+        color: #212529;
+    }
+
+    /* Car Price Styles */
+    .car-price {
+        background-color: #2d3436;  /* Slightly darker background */
+        color: #ffcc00;  /* Bright yellow for contrast */
+        padding: 0.5rem 1rem;
+        border-radius: 1rem;
+        font-size: 1.2rem;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        transition: all 0.3s ease-in-out;
+    }
+
+    .car-price:hover {
+        background-color: #4b636e;  /* Lighter shade on hover */
+        color: #ffffff;
+        transform: scale(1.05);
+    }
+
+    /* Car Meta Styles */
+    .car-meta {
+        font-size: 1rem;
+        color: #636e72;
+        margin-top: 1rem;
+    }
+
+    .car-meta i {
+        font-size: 1.1rem;
+        color: #3498db;
+    }
+
+    .car-meta .d-flex {
+        margin-bottom: 0.75rem;
+    }
+
+    /* Contact Form Styles */
+    .contact-form .form-control {
+        border-radius: 1rem;
+        border: 1px solid #e5e7eb;
+        padding: 0.75rem;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+    }
+
+    .contact-form .form-control:focus {
+        border-color: #3498db;
+        box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+    }
+
+    .contact-form .form-control::placeholder {
+        color: #7f8c8d;
+    }
+
+    .contact-form textarea {
+        min-height: 150px;
+        resize: vertical;
+    }
+
+    .contact-form label {
+        font-weight: 500;
+        color: #34495e;
+    }
+
+    .contact-form .btn {
+        background-color: #3498db;
+        border-color: #3498db;
+        color: white;
+        padding: 1rem 1.5rem;
+        border-radius: 1rem;
+        font-weight: 500;
+        transition: all 0.3s ease;
+    }
+
+    .contact-form .btn:hover {
+        background-color: #2980b9;
+        transform: translateY(-2px);
+    }
+
+    /* Carousel Styles */
+    .carousel-item img {
+        border-radius: 1rem;
+        transition: all 0.3s ease;
+    }
+
+    .carousel-item img:hover {
+        transform: scale(1.05);
+    }
+
+    /* Verified Badge Styles */
+    .verified-badge {
+        color: #27ae60;
+        animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+        0% { transform: scale(1); opacity: 0.8; }
+        50% { transform: scale(1.1); opacity: 1; }
+        100% { transform: scale(1); opacity: 0.8; }
+    }
+
+    /* Alert Styles */
+    .alert {
+        border-radius: 1rem;
+        border: none;
+        padding: 1rem;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    .alert-link {
+        text-decoration: underline;
+        color: #2980b9;
+    }
+
+    .alert-info {
+        background-color: #eaf2f8;
+        color: #2980b9;
+    }
+
+    .alert-warning {
+        background-color: #f9e0b3;
+        color: #e67e22;
+    }
+
+    /* Button Styles */
+    .btn {
+        padding: 1rem 2rem;
+        border-radius: 1rem;
+        font-weight: 500;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .btn:hover {
+        transform: translateY(-3px);
+    }
+
+    /* Success Button Style */
+    .btn-success {
+        background-color: #2ecc71;
+        border-color: #2ecc71;
+    }
+
+    .btn-success:hover {
+        background-color: #27ae60;
+        border-color: #27ae60;
+    }
+
+    /* Modern Card Styles */
+    .card-body {
+        padding: 2rem;
+        background-color: #ffffff;
+        border-radius: 1rem;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+    }
+
+    .card-body h1 {
+        font-size: 2rem;
+        font-weight: bold;
+        color: #2d3436;
+    }
+
+    .description-section h5 {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: #3498db;
+    }
+
+    .description-section p {
+        font-size: 1rem;
+        color: #7f8c8d;
+    }
+
+    .d-flex.justify-content-between {
+        margin-bottom: 1rem;
+    }
+
+    /* Hover effects for car images */
+    .carousel-item img {
+        transition: transform 0.3s ease;
+    }
+
+    .carousel-item img:hover {
+        transform: scale(1.1);
+    }
+
+    /* Rating Styles */
+    .rating-summary {
+        color: #f1c40f;
+        font-size: 1.1rem;
+    }
+
+    .rating-stars {
+        color: #f1c40f;
+        font-weight: bold;
+    }
+
+    .review-item {
+        transition: background-color 0.3s ease;
+    }
+
+    .review-item:hover {
+        background-color: #f8f9fa;
+    }
+</style>
+{% endblock %}

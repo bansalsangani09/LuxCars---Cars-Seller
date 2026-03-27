@@ -1,0 +1,304 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if form.instance.pk %}Edit{% else %}List{% endif %} Car - Second Hand Cars{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-white py-3">
+                    <h1 class="card-title h3 mb-0 text-primary">
+                        {% if form.instance.pk %}
+                        <i class="fas fa-edit me-2"></i>Edit Car Listing
+                        {% else %}
+                        <i class="fas fa-plus-circle me-2"></i>List Your Car
+                        {% endif %}
+                    </h1>
+                </div>
+                <div class="card-body p-4">
+                    <form method="post" enctype="multipart/form-data" novalidate>
+                        {% csrf_token %}
+                        
+                        {% if form.non_field_errors %}
+                        <div class="alert alert-danger d-flex align-items-center">
+                            <i class="fas fa-exclamation-circle me-2"></i>
+                            <div>{{ form.non_field_errors }}</div>
+                        </div>
+                        {% endif %}
+
+                        <div class="row g-4">
+                            <!-- Car Details Section -->
+                            <div class="col-12">
+                                <h5 class="text-primary mb-3">
+                                    <i class="fas fa-car me-2"></i>Car Details
+                                </h5>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="{{ form.brand.id_for_label }}" class="form-label fw-bold">Brand</label>
+                                    {{ form.brand }}
+                                    {% if form.brand.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        <i class="fas fa-exclamation-circle me-1"></i>{{ form.brand.errors }}
+                                    </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="{{ form.model.id_for_label }}" class="form-label fw-bold">Model</label>
+                                    {{ form.model }}
+                                    {% if form.model.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        <i class="fas fa-exclamation-circle me-1"></i>{{ form.model.errors }}
+                                    </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="{{ form.year.id_for_label }}" class="form-label fw-bold">Year</label>
+                                    {{ form.year }}
+                                    {% if form.year.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        <i class="fas fa-exclamation-circle me-1"></i>{{ form.year.errors }}
+                                    </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="{{ form.price.id_for_label }}" class="form-label fw-bold">Price ($)</label>
+                                    {{ form.price }}
+                                    {% if form.price.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        <i class="fas fa-exclamation-circle me-1"></i>{{ form.price.errors }}
+                                    </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="{{ form.mileage.id_for_label }}" class="form-label fw-bold">Mileage (km)</label>
+                                    {{ form.mileage }}
+                                    {% if form.mileage.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        <i class="fas fa-exclamation-circle me-1"></i>{{ form.mileage.errors }}
+                                    </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="{{ form.location.id_for_label }}" class="form-label fw-bold">Location</label>
+                                    {{ form.location }}
+                                    {% if form.location.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        <i class="fas fa-exclamation-circle me-1"></i>{{ form.location.errors }}
+                                    </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="{{ form.fuel_type.id_for_label }}" class="form-label fw-bold">Fuel Type</label>
+                                    {{ form.fuel_type }}
+                                    {% if form.fuel_type.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        <i class="fas fa-exclamation-circle me-1"></i>{{ form.fuel_type.errors }}
+                                    </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="{{ form.transmission.id_for_label }}" class="form-label fw-bold">Transmission</label>
+                                    {{ form.transmission }}
+                                    {% if form.transmission.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        <i class="fas fa-exclamation-circle me-1"></i>{{ form.transmission.errors }}
+                                    </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            <!-- Description Section -->
+                            <div class="col-12">
+                                <h5 class="text-primary mb-3">
+                                    <i class="fas fa-info-circle me-2"></i>Description (Optional)
+                                </h5>
+                                <div class="form-group">
+                                    {{ form.description }}
+                                    {% if form.description.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        <i class="fas fa-exclamation-circle me-1"></i>{{ form.description.errors }}
+                                    </div>
+                                    {% endif %}
+                                    <div class="form-text">
+                                        <i class="fas fa-info-circle me-1"></i>
+                                        {{ form.description.help_text }}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Photos Section -->
+                            <div class="col-12">
+                                <h5 class="text-primary mb-3">
+                                    <i class="fas fa-camera me-2"></i>Photos (Optional)
+                                </h5>
+                            </div>
+
+                            <div class="col-12">
+                                <div class="form-group mb-4">
+                                    <label for="{{ form.main_photo.id_for_label }}" class="form-label fw-bold">Main Photo (Optional)</label>
+                                    {{ form.main_photo }}
+                                    {% if form.main_photo.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        <i class="fas fa-exclamation-circle me-1"></i>{{ form.main_photo.errors }}
+                                    </div>
+                                    {% endif %}
+                                    <div class="form-text">
+                                        <i class="fas fa-info-circle me-1"></i>
+                                        {{ form.main_photo.help_text }}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-12">
+                                <div class="form-group">
+                                    <label for="additional_photos" class="form-label fw-bold">Additional Photos (Optional)</label>
+                                    <input type="file" name="additional_photos" id="additional_photos" class="form-control" multiple>
+                                    <div class="form-text">
+                                        <i class="fas fa-info-circle me-1"></i>
+                                        You can select multiple photos at once (optional).
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-12 mt-4">
+                                <div class="d-flex gap-2">
+                                    <button type="submit" class="btn btn-primary px-4">
+                                        {% if form.instance.pk %}
+                                        <i class="fas fa-save me-2"></i>Save Changes
+                                        {% else %}
+                                        <i class="fas fa-plus-circle me-2"></i>Create Listing
+                                        {% endif %}
+                                    </button>
+                                    <a href="{% if form.instance.pk %}{% url 'cars:car_detail' form.instance.pk %}{% else %}{% url 'cars:home' %}{% endif %}" class="btn btn-secondary">
+                                        <i class="fas fa-times me-2"></i>Cancel
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Form Styles */
+    .form-control,
+    .form-select {
+        padding: 0.75rem;
+        border-radius: 0.5rem;
+        border: 1px solid #e5e7eb;
+        transition: all 0.3s ease;
+    }
+
+    .form-control:focus,
+    .form-select:focus {
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+    }
+
+    textarea.form-control {
+        height: 150px;
+        resize: vertical;
+    }
+
+    .form-label {
+        margin-bottom: 0.5rem;
+        color: var(--text-dark);
+    }
+
+    /* File Input Styles */
+    input[type="file"] {
+        padding: 0.75rem;
+        background-color: #f9fafb;
+        border-radius: 0.5rem;
+        border: 2px dashed #e5e7eb;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    input[type="file"]:hover {
+        border-color: var(--primary-color);
+        background-color: #f3f4f6;
+    }
+
+    /* Section Styles */
+    .section-title {
+        color: var(--primary-color);
+        font-weight: 600;
+        margin-bottom: 1.5rem;
+        padding-bottom: 0.5rem;
+        border-bottom: 2px solid #e5e7eb;
+    }
+
+    /* Alert Styles */
+    .alert {
+        border-radius: 0.5rem;
+        border: none;
+    }
+
+    .invalid-feedback {
+        font-size: 0.875rem;
+        color: var(--danger);
+        margin-top: 0.25rem;
+    }
+
+    /* Button Styles */
+    .btn {
+        padding: 0.75rem 1.5rem;
+        font-weight: 600;
+        border-radius: 0.5rem;
+        transition: all 0.3s ease;
+    }
+
+    .btn-primary {
+        background-color: var(--primary-color);
+        border-color: var(--primary-color);
+    }
+
+    .btn-primary:hover {
+        background-color: var(--primary-hover);
+        border-color: var(--primary-hover);
+        transform: translateY(-2px);
+    }
+
+    .btn-secondary {
+        background-color: #f3f4f6;
+        border-color: #e5e7eb;
+        color: var(--text-dark);
+    }
+
+    .btn-secondary:hover {
+        background-color: #e5e7eb;
+        border-color: #d1d5db;
+        color: var(--text-dark);
+    }
+</style>
+{% endblock %} 

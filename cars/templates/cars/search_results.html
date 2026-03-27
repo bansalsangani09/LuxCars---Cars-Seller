@@ -1,0 +1,152 @@
+{% extends 'base.html' %}
+
+{% block title %}Search Results - Second Hand Cars{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row mb-4">
+        <div class="col">
+            <h1 class="display-4 mb-4">
+                {% if query %}
+                Search Results for "{{ query }}"
+                {% else %}
+                All Cars
+                {% endif %}
+            </h1>
+        </div>
+    </div>
+
+    <div class="car-grid">
+        {% for car in cars %}
+        <div class="card car-card">
+            {% if car.main_photo %}
+            <img src="{{ car.main_photo.url }}" alt="{{ car.brand }} {{ car.model }}" class="card-img-top">
+            {% endif %}
+            <div class="car-price">${{ car.price|floatformat:2 }}</div>
+            <div class="car-details">
+                <h5 class="car-title">
+                    {{ car.year }} {{ car.brand }} {{ car.model }}
+                    {% if car.average_rating > 0 %}
+                    <span class="float-end text-warning" style="font-size: 0.9rem;">
+                        <i class="fas fa-star me-1"></i>{{ car.average_rating }}
+                    </span>
+                    {% endif %}
+                </h5>
+                <div class="car-meta">
+                    <i class="fas fa-map-marker-alt me-1"></i> {{ car.location }}
+                    <span class="mx-2">•</span>
+                    <i class="fas fa-calendar me-1"></i> Listed {{ car.created_at|date:"M d, Y" }}
+                </div>
+                <p class="car-description">{{ car.description|truncatewords:30 }}</p>
+                <div class="action-buttons">
+                    <a href="{% url 'cars:car_detail' car.pk %}" class="btn btn-primary">
+                        <i class="fas fa-info-circle me-1"></i>View Details
+                    </a>
+                    {% if user.is_authenticated and user != car.seller %}
+                    <a href="{% url 'cars:car_detail' car.pk %}#contact" class="btn btn-secondary">
+                        <i class="fas fa-envelope me-1"></i>Contact Seller
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12 text-center">
+            <div class="alert alert-info">
+                <i class="fas fa-info-circle me-2"></i>
+                {% if query %}
+                No cars found matching "{{ query }}".
+                {% else %}
+                No cars are currently listed.
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    {% if cars.has_other_pages %}
+    <nav aria-label="Page navigation" class="mt-4">
+        <ul class="pagination justify-content-center">
+            {% if cars.has_previous %}
+            <li class="page-item">
+                <a class="page-link" href="?q={{ query }}&page={{ cars.previous_page_number }}">
+                    <i class="fas fa-chevron-left"></i>
+                </a>
+            </li>
+            {% endif %}
+
+            {% for num in cars.paginator.page_range %}
+            <li class="page-item {% if cars.number == num %}active{% endif %}">
+                <a class="page-link" href="?q={{ query }}&page={{ num }}">{{ num }}</a>
+            </li>
+            {% endfor %}
+
+            {% if cars.has_next %}
+            <li class="page-item">
+                <a class="page-link" href="?q={{ query }}&page={{ cars.next_page_number }}">
+                    <i class="fas fa-chevron-right"></i>
+                </a>
+            </li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+</div>
+
+<style>
+    .car-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 2rem;
+        margin-bottom: 2rem;
+    }
+
+    .car-card {
+        transition: transform 0.2s;
+    }
+
+    .car-card:hover {
+        transform: translateY(-5px);
+    }
+
+    .car-card .card-img-top {
+        height: 200px;
+        object-fit: cover;
+    }
+
+    .car-price {
+        position: absolute;
+        top: 1rem;
+        right: 1rem;
+        background: rgba(0, 0, 0, 0.8);
+        color: white;
+        padding: 0.5rem 1rem;
+        border-radius: 2rem;
+        font-weight: bold;
+    }
+
+    .car-details {
+        padding: 1rem;
+    }
+
+    .car-meta {
+        color: #666;
+        font-size: 0.9rem;
+        margin-bottom: 1rem;
+    }
+
+    .car-description {
+        color: #444;
+        margin-bottom: 1rem;
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 0.5rem;
+    }
+
+    .action-buttons .btn {
+        flex: 1;
+    }
+</style>
+{% endblock %} 

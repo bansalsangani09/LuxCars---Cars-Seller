@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+
+{% block title %}My Listings - Second Hand Cars{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row mb-4 align-items-center">
+        <div class="col">
+            <h1 class="display-5 fw-bold text-primary mb-0">
+                <i class="fas fa-list me-2"></i>My Car Listings
+            </h1>
+        </div>
+        <div class="col-auto">
+            <a href="{% url 'cars:car_create' %}" class="btn btn-primary">
+                <i class="fas fa-plus-circle me-2"></i>List New Car
+            </a>
+        </div>
+    </div>
+
+    <div class="listings-container">
+        {% for car in cars %}
+        <div class="listing-card card">
+            <img src="{{ car.main_photo.url }}" class="card-img-top" alt="{{ car }}">
+            <div class="card-body">
+                <div class="listing-title">
+                    {{ car.year }} {{ car.brand }} {{ car.model }}
+                    {% if car.average_rating > 0 %}
+                    <span class="float-end text-warning" style="font-size: 0.9rem;">
+                        <i class="fas fa-star me-1"></i>{{ car.average_rating }}
+                    </span>
+                    {% endif %}
+                </div>
+                <div class="listing-price">${{ car.price|floatformat:2 }}</div>
+                <div class="listing-meta">
+                    <span>
+                        <i class="fas fa-calendar me-1"></i>
+                        {{ car.created_at|date:"M d, Y" }}
+                    </span>
+                    <span>
+                        {% if car.is_sold %}
+                            <i class="fas fa-check-circle text-success me-1"></i>
+                            <span class="badge bg-success">Sold</span>
+                        {% else %}
+                            <i class="fas fa-tag me-1"></i>
+                            <span class="badge bg-primary">Available</span>
+                        {% endif %}
+                    </span>
+                </div>
+                <div class="d-grid gap-2">
+                    <div class="btn-group">
+                        <a href="{% url 'cars:car_detail' car.pk %}" class="btn btn-primary">
+                            <i class="fas fa-eye me-1"></i>View
+                        </a>
+                        <a href="{% url 'cars:car_edit' car.pk %}" class="btn btn-warning">
+                            <i class="fas fa-edit me-1"></i>Edit
+                        </a>
+                        <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#deleteModal{{ car.pk }}">
+                            <i class="fas fa-trash me-1"></i>Delete
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Delete Modal -->
+        <div class="modal fade" id="deleteModal{{ car.pk }}" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header bg-danger text-white">
+                        <h5 class="modal-title">
+                            <i class="fas fa-exclamation-triangle me-2"></i>Confirm Deletion
+                        </h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p class="mb-0">Are you sure you want to delete your listing for {{ car.year }} {{ car.brand }} {{ car.model }}?</p>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                            <i class="fas fa-times me-1"></i>Cancel
+                        </button>
+                        <form method="post" action="{% url 'cars:car_delete' car.pk %}" class="d-inline">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-danger">
+                                <i class="fas fa-trash me-1"></i>Delete
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12">
+            <div class="alert alert-info d-flex align-items-center">
+                <i class="fas fa-info-circle me-3 fs-4"></i>
+                <div>
+                    <h4 class="alert-heading">No Listings Yet!</h4>
+                    <p class="mb-0">You haven't listed any cars yet. 
+                        <a href="{% url 'cars:car_create' %}" class="alert-link">List your first car now!</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %} 

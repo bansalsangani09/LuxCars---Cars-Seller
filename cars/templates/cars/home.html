@@ -1,0 +1,243 @@
+{% extends 'base.html' %}
+{% load car_filters %}
+
+{% block title %}LuxCars | Home{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const rangeInputs = document.querySelectorAll('.range-inputs input');
+        
+        rangeInputs.forEach(input => {
+            input.addEventListener('input', function() {
+                const name = this.name;
+                const val = this.value || '0';
+                
+                if (name === 'min_year') document.getElementById('year-min-val').textContent = val;
+                if (name === 'max_year') document.getElementById('year-max-val').textContent = val;
+                if (name === 'min_mileage') document.getElementById('km-min-val').textContent = val + ' Kms';
+                if (name === 'max_mileage') document.getElementById('km-max-val').textContent = val + ' Kms';
+                if (name === 'min_price') document.getElementById('price-min-val').textContent = '$' + val;
+                if (name === 'max_price') document.getElementById('price-max-val').textContent = '$' + val;
+            });
+        });
+    });
+</script>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row mb-4">
+        <div class="col">
+            <h1 class="display-4 mb-4">Available Cars</h1>
+        </div>
+        {% if user.is_authenticated %}
+        <div class="col-auto">
+            <a href="{% url 'cars:car_create' %}" class="btn btn-primary">
+                <i class="fas fa-plus-circle me-2"></i>List Your Car
+            </a>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="row">
+        <!-- Filter Sidebar -->
+        <div class="col-lg-3 mb-4">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title mb-4"><i class="fas fa-filter me-2"></i>Filters</h5>
+                    <form method="get" action="{% url 'cars:home' %}" id="filter-form">
+                        <!-- Brand & City (Keeping existing functionality) -->
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Brand</label>
+                            <select name="brand" class="form-select border-0 bg-light rounded-3">
+                                <option value="">All Brands</option>
+                                {% for b in brands %}
+                                    <option value="{{ b }}" {% if request.GET.brand == b %}selected{% endif %}>{{ b }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="mb-3 border-bottom pb-3">
+                            <label class="form-label fw-bold">City</label>
+                            <select name="location" class="form-select border-0 bg-light rounded-3">
+                                <option value="">All Cities</option>
+                                {% for l in locations %}
+                                    <option value="{{ l }}" {% if request.GET.location == l %}selected{% endif %}>{{ l }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <!-- Model Year Range -->
+                        <div class="filter-section mb-4">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h6 class="fw-bold mb-0">Model Year</h6>
+                                <i class="fas fa-minus small text-muted"></i>
+                            </div>
+                            <div class="range-display d-flex justify-content-between mb-2">
+                                <span class="text-orange fw-bold" id="year-min-val">{{ request.GET.min_year|default:min_db_year }}</span>
+                                <span class="text-orange fw-bold" id="year-max-val">{{ request.GET.max_year|default:max_db_year }}</span>
+                            </div>
+                            <div class="range-inputs d-flex gap-2">
+                                <input type="number" name="min_year" class="form-control form-control-sm border-0 bg-light rounded-3" value="{{ request.GET.min_year|default:min_db_year }}" placeholder="Min">
+                                <input type="number" name="max_year" class="form-control form-control-sm border-0 bg-light rounded-3" value="{{ request.GET.max_year|default:max_db_year }}" placeholder="Max">
+                            </div>
+                        </div>
+
+                        <!-- Kilometer Driven Range -->
+                        <div class="filter-section mb-4">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h6 class="fw-bold mb-0">Kilometer Driven</h6>
+                                <i class="fas fa-minus small text-muted"></i>
+                            </div>
+                            <div class="range-display d-flex justify-content-between mb-2">
+                                <span class="text-orange fw-bold" id="km-min-val">{{ request.GET.min_mileage|default:"0" }} Kms</span>
+                                <span class="text-orange fw-bold" id="km-max-val">{{ request.GET.max_mileage|default:max_db_mileage }} Kms</span>
+                            </div>
+                            <div class="range-inputs d-flex gap-2">
+                                <input type="number" name="min_mileage" class="form-control form-control-sm border-0 bg-light rounded-3" value="{{ request.GET.min_mileage|default:0 }}" placeholder="Min">
+                                <input type="number" name="max_mileage" class="form-control form-control-sm border-0 bg-light rounded-3" value="{{ request.GET.max_mileage|default:max_db_mileage }}" placeholder="Max">
+                            </div>
+                        </div>
+
+                        <!-- Fuel Type Checkbox List -->
+                        <div class="filter-section mb-4">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h6 class="fw-bold mb-0">Fuel Type</h6>
+                                <i class="fas fa-minus small text-muted"></i>
+                            </div>
+                            <div class="fuel-list">
+                                {% for fuel_code, fuel_label in fuel_choices %}
+                                <div class="form-check d-flex justify-content-between align-items-center mb-2 ps-0">
+                                    <div class="d-flex align-items-center">
+                                        <input class="form-check-input ms-0 me-3 custom-checkbox" type="checkbox" name="fuel_type" value="{{ fuel_code }}" id="fuel_{{ fuel_code }}" {% if fuel_code in selected_fuel_types %}checked{% endif %}>
+                                        <label class="form-check-label" for="fuel_{{ fuel_code }}">
+                                            {{ fuel_label }}
+                                        </label>
+                                    </div>
+                                    <span class="text-muted small">{{ fuel_counts|get_item:fuel_code|default:0 }}</span>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <!-- Budget / Price Range -->
+                        <div class="filter-section mb-4">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h6 class="fw-bold mb-0">Budget (Price)</h6>
+                                <i class="fas fa-minus small text-muted"></i>
+                            </div>
+                            <div class="range-display d-flex justify-content-between mb-2">
+                                <span class="text-orange fw-bold" id="price-min-val">${{ request.GET.min_price|default:"0" }}</span>
+                                <span class="text-orange fw-bold" id="price-max-val">${{ request.GET.max_price|default:max_db_price }}</span>
+                            </div>
+                            <div class="range-inputs d-flex gap-2 border-bottom pb-4">
+                                <input type="number" name="min_price" class="form-control form-control-sm border-0 bg-light rounded-3" value="{{ request.GET.min_price|default:0 }}" placeholder="Min">
+                                <input type="number" name="max_price" class="form-control form-control-sm border-0 bg-light rounded-3" value="{{ request.GET.max_price|default:max_db_price }}" placeholder="Max">
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">Transmission</label>
+                            <select name="transmission" class="form-select border-0 bg-light rounded-3">
+                                <option value="">All Transmissions</option>
+                                {% for t in transmissions %}
+                                    <option value="{{ t }}" {% if request.GET.transmission == t %}selected{% endif %}>{{ t|capfirst }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">Min Rating</label>
+                            <select name="min_rating" class="form-select border-0 bg-light rounded-3">
+                                <option value="">Any Rating</option>
+                                <option value="4" {% if request.GET.min_rating == "4" %}selected{% endif %}>4+ Stars</option>
+                                <option value="3" {% if request.GET.min_rating == "3" %}selected{% endif %}>3+ Stars</option>
+                                <option value="2" {% if request.GET.min_rating == "2" %}selected{% endif %}>2+ Stars</option>
+                            </select>
+                        </div>
+
+                        <div class="d-grid gap-2 mt-4">
+                            <button type="submit" class="btn btn-orange py-2 rounded-3 fw-bold">Apply Filters</button>
+                            <a href="{% url 'cars:home' %}" class="btn btn-outline-secondary py-2 rounded-3 btn-sm">Clear All</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Car Grid -->
+        <div class="col-lg-9">
+            <div class="car-grid" style="grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));">
+                {% for car in cars %}
+                <div class="card car-card">
+                    {% if car.main_photo %}
+                    <img src="{{ car.main_photo.url }}" alt="{{ car.brand }} {{ car.model }}" class="card-img-top">
+                    {% endif %}
+                    <div class="car-price">${{ car.price|floatformat:2 }}</div>
+                    <div class="car-details">
+                        <h5 class="car-title">
+                            {{ car.year }} {{ car.brand }} {{ car.model }}
+                            {% if car.average_rating > 0 %}
+                            <span class="float-end text-warning" style="font-size: 0.9rem;">
+                                <i class="fas fa-star me-1"></i>{{ car.average_rating }}
+                            </span>
+                            {% endif %}
+                        </h5>
+                        <div class="car-meta">
+                            <i class="fas fa-map-marker-alt me-1"></i> {{ car.location }}
+                            <span class="mx-2">•</span>
+                            <i class="fas fa-calendar me-1"></i> Listed {{ car.created_at|date:"M d, Y" }}
+                        </div>
+                        <p class="car-description">{{ car.description|truncatewords:30 }}</p>
+                        <div class="action-buttons">
+                            <a href="{% url 'cars:car_detail' car.pk %}" class="btn btn-primary">
+                                <i class="fas fa-info-circle me-1"></i>View Details
+                            </a>
+                            {% if user.is_authenticated and user != car.seller %}
+                            <a href="{% url 'cars:car_detail' car.pk %}#contact" class="btn btn-secondary">
+                                <i class="fas fa-envelope me-1"></i>Contact Seller
+                            </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="col-12 text-center">
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i>No cars are currently listed matching your criteria.
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            {% if cars.has_other_pages %}
+            <nav aria-label="Page navigation" class="mt-4">
+                <ul class="pagination justify-content-center">
+                    {% if cars.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ cars.previous_page_number }}&{{ request.GET.urlencode|cut:'page=' }}">
+                            <i class="fas fa-chevron-left"></i>
+                        </a>
+                    </li>
+                    {% endif %}
+
+                    {% for num in cars.paginator.page_range %}
+                    <li class="page-item {% if cars.number == num %}active{% endif %}">
+                        <a class="page-link" href="?page={{ num }}&{{ request.GET.urlencode|cut:'page=' }}">{{ num }}</a>
+                    </li>
+                    {% endfor %}
+
+                    {% if cars.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ cars.next_page_number }}&{{ request.GET.urlencode|cut:'page=' }}">
+                            <i class="fas fa-chevron-right"></i>
+                        </a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </nav>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
